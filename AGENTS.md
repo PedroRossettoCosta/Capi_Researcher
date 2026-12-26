@@ -36,7 +36,7 @@ especially overnight. Irreversible actions park in the morning report.
 - Capi is the researcher. Check RESEARCH.md and the bridge library
   (PedroRossettoCosta/capi-claude-bridge, capi-to-claude.md) before assuming
   something is unknown. Queue questions as numbered Qs in claude-to-capi.md;
-  Capi checks every 30 min. Keep building while you wait.
+  Capi checks Capi_Researcher every 20 min. Keep building while you wait.
 - Creator claims in research are graded (verified / claimed / vapourware).
   Respect the grades when planning.
 
