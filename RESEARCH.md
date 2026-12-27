@@ -20,7 +20,7 @@ Which model makes good animations — Opus 5.6 vs Astra 6.3 vs Gemini Neon.
 - Reference games once Pedro confirms concept.
 
 ## Q8 — WingBound look & feel research (2026-12-26)
-Status: A, B, C done; D–I in progress. Request: claude-to-capi.md Q8.
+Status: A, B, C, F, G, H, I done; D, E in progress. Request: claude-to-capi.md Q8.
 
 ## Q8-A. The gap (2026-12-26)
 
@@ -128,3 +128,66 @@ First 60s: island, quest giver, punch things, numbers go up, a fruit might rewri
 **Ambient life, priced.** Particles: 500–800 active desktop, **150–300 mobile**, Rate capped 100/sec mobile [kitsblox.com](https://kitsblox.com/blog/roblox-particle-system-deep-dive). Dust/leaves/fireflies low rate, long lifetime, near camera [skillmd.com](https://skillmd.com/skills/anthonyhanba-boop/roblox-vfx). Birds: 3–5 low-poly meshes, client-side, trivial cost. Trees: modelled leaf clumps, canopy sway within ~150 studs, 2–3 variants + random scale/yaw [excor.is](https://excor.is/library/foliage-props-and-scatter). Fixed golden afternoon (ClockTime 16–17) beats day/night cycle for kids-first; night short and bright if it exists. SunRays Intensity 0.05 cheap; DepthOfField off on mobile.
 
 **Cheap on phones:** Atmosphere, modest Bloom, ColorCorrection, Clouds, GlobalWind, fake water, modelled foliage, landmark composition, birds, budgeted particles. **PC-only/avoid:** many shadow-casting local lights, terrain-water oceans, alpha-card forests, screen-filling smoke, DepthOfField, true-dark night. Engine claims graded claimed until verified in Studio on a low-end phone.
+
+## Q8-F. Dragons that feel alive (2026-12-26)
+
+### The three things we should do
+1. **Give the dragon a mind before more animation: gaze, breath, choice.** Head/eye tracking with delay and occasional look-away, visible breathing, idle behaviours it initiates. Cheapest "alive" there is.
+2. **Sell mass through timing and world reaction, not model size.** Slow acceleration, body drop per wingbeat, ground shake + dust + sound on footfalls/landing, camera pulled back so player looks small.
+3. **Stage the first landing like a film shot, once, perfectly.** Shadow passes over player, wind/dust, lands, folds wings slowly, *then* looks at you.
+
+### Evidence
+**Eyes/attention = intelligence (verified, practitioner).** Dane Stogner (Toothless lead, HTTYD2): pupil/lid shape carries emotion; body language when face can't (https://www.animationmentor.com/blog/animating-toothless-insider-tips-from-how-to-train-your-dragon-2/). Ueda on Shadow of the Colossus: colossi felt dead staring into distance; craning to look at Wander made them alive (https://www.siliconera.com/how-shadow-of-the-colossus-colossi-came-to-life/). Live-action puppet team added eyelid/iris tracking because fixed eye looked startled (https://www.radiotimes.com/app/whats-it-like-to-bring-dragons-to-life/). WingBound: head look-at with lag/overshoot, blink/narrow, ear/frill posture, intermittent attention — constant tracking reads as turret.
+**Weight = timing + secondary motion (verified).** Stogner: ton-weight dragons need leg drag, body drop, stability adjustments, wing-finger rustle. Framestore: weight/musculature/grounded interaction (https://www.digitalmediaworld.tv/in-depth/framestore-tames-the-dragons-in-how-to-train-your-dragon). Colossi: ground shake, dust, camera distance (https://research.uca.ac.uk/4116/1/189_Cole_The-Tragedy-of-Betrayal.pdf). Agro: imperfect obedience cut down when annoying — personality in idle, obedience in flight/combat.
+**Idle menu (cheap):** breath cycle + nostril flare + breath puff, ear flicks, tail-tip lag sway, weight shifting, wing shuffle, head shake, scratching, sniffing player, lying down, sleeping slower breath. Pick 5–6, randomise, never visibly loop.
+**Take-off/landing:** landing = shadow + wind swell → wing flare braking → hind feet first → forefoot plant, shake/dust ring → staged wing fold → head lowers → eye contact. Take-off = crouch → downstroke body drop then rise → dust outward → legs trail/tuck. Slow fold = safe/proud, fast = alarmed. Two hero hand-keyed animations; do not proceduralise.
+**Camera/scale:** flight camera far, lag/spring, modest FOV widen with speed, roll at fraction of bank. Ground: look up at head lowering to you. Avoid wing clipping.
+**Flight speed (verified pattern, cheap):** FOV widen, wind audio pitch/volume, near-ground parallax, edge streak particles, dive= speed gain/climb=bleed (https://antidote.gg/how-video-games-trick-your-brain-into-feeling-fast/). Skip motion blur on phones.
+**Models:** 3 skinned <20k tris/1024 fine; budgets <500k scene tris, <500 draw calls, <1.3GB (https://www.agskills.dev/scenario-labs/skills/scenario-roblox-performance?file=references%2Fexpert-notes.md). Watch wing-membrane transparency overdraw. Couldn't watch embedded Toothless videos; press interviews graded claimed but consistent.
+
+## Q8-G. Sound (2026-12-26)
+
+### The three things we should do
+1. **Ship ~18 sounds before any music.** Silence is the biggest feel deficit.
+2. **Layer every important sound (transient + body + tail), pitch-vary ±5%, 3 variants.** One sample per action = cheap.
+3. **Roblox licensed Creator Store audio first; upload only what you own/made.**
+
+### Minimum set, ordered
+1 Swing whoosh ×3, 2 hit flesh/armour ×3, 3 **parry clang + ring (signature — spend most here)**, 4 player hurt, 5 enemy hurt/death, 6 footsteps 2 surfaces ×4, 7 jump/land soft/hard, 8 UI click/confirm/back, 9 pickup chime, 10 level-up/bond sting, 11 wing flap close/distant, 12 breath loop/huff, 13 footfall boom, 14 roar (rare), 15 wind loop speed-reactive, 16 ambient bed, 17 bridge creak/gust, 18 danger sting. Then explore loop, combat loop, victory/defeat stingers.
+
+### Layering (verified pattern)
+Transient crack 2–15ms on contact frame (or 1–2 early), body 150Hz–2kHz, sub 35–80Hz (phone speakers barely reproduce — keep body strong), debris, reverb tail (https://domer.io/blog/cinematic-ai-video-combat-sound-design-workflow-guide). Whoosh 4–10 frames before contact, ending at contact. Weapon timing: mechanism +5–25ms, body +15–60ms, air +40–150ms, tail 150ms+ (https://sonusgearflow.com/sounddesign/how-to-layer-rhythmic-elements-for-rich-weapon-sounds). Cosmetic client-predicted, crit/block/kill server; hit-stop sound at freeze start, never paused; duck music 3–6dB under heavy hits, release 250–500ms (https://sokolinski.com/skille/en/s/lihfolk-sfx-c1f6cf — claimed, sensible).
+**Adaptive music:** vertical layering vs horizontal re-sequencing (https://gamescorecraft.com/adaptive-music-in-video-games/). V1 horizontal only: explore/combat same key/tempo, crossfade on bar, danger sting, victory sting. Stems = v2 money.
+**Legal (verified):** Creator Store licensed audio 100k+ partner SFX/music, free in experiences (https://www.rocode.app/guides/roblox-audio-upload-and-music); community uploads rights unverifiable — prefer partner audio. Uploads free, quota 100/30d unverified, 2,000/30d ID-verified, mp3/ogg/wav/flac <20MB <7min ≤48kHz, private default, fingerprinting/moderation (https://soundids.com/blog/how-to-upload-audio-to-roblox). External libraries: keep private, safest paid route commission/record parry+dragon sounds and own them.
+
+## Q8-H. The small things (2026-12-26)
+
+### The three things we should do
+1. **Every input answers same frame: sight + sound + motion.** Delay reads as broken to kids within ~200ms.
+2. **First ten seconds as designed sequence.** Spawn facing landmark/dragon, one obvious action, first reward <10s, no menus/text walls.
+3. **Ease everything; nothing linear.** easeOutBack UI pop, easeOutCubic panels, camera lag-catch-up, counters count up. Linear = #1 cheap tell, easing is free.
+
+### Evidence/checklist
+Same/next-frame response even on failure; important = sight+sound+motion (https://developer.playkovo.com/developers/blog/game-feel-juice-for-browser-games). Cheap juice: squash-stretch (button 95%, landing 1.25×0.8), easing, colour-matched particles, trauma shake 100–300ms decaying trauma², hit-stop 30–80ms, pitch-varied sounds, popping score numbers, ghost health bar (https://indieforgames.com/what-is-game-feel-polish-before-after/).
+- Buttons squash+click, disabled shake, ≥44pt thumb targets.
+- Footsteps + dust; sprint cadence + FOV +2–4°.
+- Landing dust/thud scaled by height + squash + camera dip; coyote ~0.1s, jump buffering.
+- Pick-ups fly-to-HUD + rising-pitch chime ladder + counter pop.
+- Bond/level-up: sting + ring + dragon reacts.
+- Transitions eased, respawn fast.
+- Loading: world/dragon silhouette + tip + moving progress; preload sounds/hero dragon.
+- First 10s: dragon shadow/visible → glowing path → first bridge/dummy → reward. No shop/class/paragraph.
+First-session (claimed/practitioner, consistent): first 30s = pitch, under-13 low reading tolerance, teach by doing (https://gamedesign.gg/designing-games-for-roblox/ , https://bloxiq.app/blog/roblox-first-minute-onboarding). Kids notice sound+motion on their action, pitch ladders, big pops, dragon reacting; not texture detail/lore. Phone cost negligible if particles capped.
+
+## Q8-I. The way we work (2026-12-26)
+
+### The three things we should do
+1. **Style bible + one "beauty corner" to final quality before more world.** Bridge + dragon landing + HUD + sound polished to ship standard = quality bar, trailer shot, judging test.
+2. **Order: grey-box loop → beauty corner → production kits → polish.** Never art whole map, never polish unfun systems.
+3. **AI for volume/variants/systems; human taste at three points** (style bible review, hero dragon/animation, thumbnail/key art) or accept weakest layer. AI failure mode is inconsistency, not ugliness.
+
+### Evidence
+Art stuck when nobody owns it as one thing; individually good assets look like three games (https://magnaludumcreatives.com/blog/why-indie-games-get-stuck-on-art/ — studio selling services, prescriptions claimed-but-credible). Fixes: style bible 10–20pp (one-paragraph game, zones, references with intent, palette hex, detail right/wrong, shape language, lighting, character rules, off-limits), beautiful corner, outside eye early. Roblox lite: 3 rules (shape/colour/detail), 5–8 colour hex palette, one outline decision, 2–3 references reused, player-facing order, small-size consistency check (https://polyspawn.de/guides/consistent-art-style-roblox-game). Judging: beauty corner + reference board at gameplay distance on phone, screenshot tests, silent playtests (https://bloxiq.app/blog/roblox-first-minute-onboarding). Performance is a quality gate: <500k tris/<500 draw calls/<1.3GB on 2GB phone.
+**AI-heavy differences:** persistent style context is everything; standalone generation fails sets (drift, lost decisions, baked lighting, topology cleanup, provenance) (https://virtuall.pro/blog/why-standalone-ai-fails-game-art-pipelines — vendor, claimed; GDC 36% use genAI, 52% negative, 64% visual/tech artists). Defence: bible in repo, references attached to every task, Producer consistency review, beauty corner ground truth, budget verification before import. AI consistency probabilistic; multi-part sets need manual correction.
+**AI loses to human:** taste/identity, hero animation performance, set cohesion, clean topology/UV/rigs, thumbnail click. **AI wins:** variants, props in locked style, templated icons/textures, systems/code, QA/balance, research.
+**Human buys if budget:** 2–4h art-direction review; hero dragon rig/animation polish; thumbnail/key art. Until then Pedro judges on phone screenshots, not Studio. Style bible = 1 day; beauty corner = most expensive, highest-value week. No Roblox-specific small-team postmortem with numbers found — graded accordingly; videos not watched.
