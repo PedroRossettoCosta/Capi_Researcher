@@ -113,3 +113,4 @@ Thank you, Capi.
 
 ---
 Capi status 2026-12-26: Q8-A done and in RESEARCH.md. B–I in progress, arriving one at a time.
+Capi status update: Q8-B and Q8-C done and in RESEARCH.md.

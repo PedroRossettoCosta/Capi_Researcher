@@ -20,7 +20,7 @@ Which model makes good animations — Opus 5.6 vs Astra 6.3 vs Gemini Neon.
 - Reference games once Pedro confirms concept.
 
 ## Q8 — WingBound look & feel research (2026-12-26)
-Status: A done, B–I in progress. Request: claude-to-capi.md Q8.
+Status: A, B, C done; D–I in progress. Request: claude-to-capi.md Q8.
 
 ## Q8-A. The gap (2026-12-26)
 
@@ -86,3 +86,45 @@ First 60s: island, quest giver, punch things, numbers go up, a fruit might rewri
 10. **Ambient life layer** — birds, drifting particles, cloth/flag sway, distant dragon silhouettes + calls. Effort: days. Phone: particles capped, no per-frame physics. Sells "college alive" before content exists.
 
 **What I could not do:** I did not play these games live or watch full gameplay videos with timestamps in this pass — evidence is reviews, wikis with measured frame data, live-index reporting and dev/award coverage, graded above. Frame-exact combat numbers are Part E's job and should be verified against video before entering a config.
+
+## Q8-B. Art direction (2026-12-26)
+
+### The three things we should do
+1. **Pick "painterly low-poly" as the house style**: clean, chunky low-poly shapes (cheap, AI-buildable, consistent) wearing a painterly palette — warm key light, cool shadows, region colour stories, soft gradient textures instead of detail textures. It is the only one of the three styles a very small AI-heavy team can keep consistent *and* that reads "expensive" on a cheap phone.
+2. **Write a one-page style bible before building more world**: master palette (12–16 colours), shape rules (bevelled edges, exaggerated proportions, silhouette-first), material rules (SmoothPlastic/flat colour default, one shared 512–1024 atlas per kit), and a banned list (no photo textures, no alpha-card foliage, no per-asset unique textures). Consistency is what players read as quality; mismatched asset packs are the fastest way to look amateur.
+3. **Budget by texture memory and draw calls, not triangles**: scene under ~500k triangles and ~500 draw calls, client memory under ~1.3 GB, textures 512 for props / 1024 hero only. Texture memory is what actually crashes low-end phones.
+
+### Evidence and comparison
+
+**Style 1 — Stylised painterly.** Shape language: bold silhouettes, readable shapes, landmarks identifiable from afar; palette as mood, each region a colour story; textures painterly rather than photoreal, reducing visual noise. References: Genshin Impact (hand-painted textures, minimal normal mapping, region palettes, silhouette-first landmarks; runs on phones via LODs, baked ambient, simplified shaders) [vanas.ca](https://www.vanas.ca/en/blog/the-incredible-visuals-of-genshin-impact); Vesteria on Roblox ("lush, hand-painted aesthetic") [topblox.app](https://topblox.app/guides/best-roblox-rpg-games); World // Zero ("crisp, colorful") [gamertagmythras.com](https://gamertagmythras.com/blog/roblox/best-roblox-rpg-games). Cost: **high effort, low phone cost if disciplined**. True painterly needs hand-painted textures per asset — what AI generation is worst at keeping consistent, and texture count is your crash risk. Verified as a look; claimed as achievable for us at full strength — it isn't, without a human texture artist.
+
+**Style 2 — Clean low-poly.** Faceted chunky geometry, flat colours, modelled leaf clumps instead of alpha cards (no transparency overdraw), SmoothPlastic, no textures on props. References: Creatures of Sonaria / Dragon Adventures (Twin Atlas) [gamesbeat.com](https://gamesbeat.com/twin-atlas-is-among-the-studios-changing-what-roblox-games-look-like-exclusive-interview/); modelled-foliage rule [excor.is](https://excor.is/library/foliage-props-and-scatter). Cost: **low effort, lowest phone cost, highest consistency** — shared meshes instance into single draw calls [hyperdevs.app](https://hyperdevs.app/guides/roblox-polygon-limits/). Risk: reads "cheap/mobile-game" if palette and lighting are lazy. Low-poly is a shape budget, not a look — the look comes from palette + light (Part C).
+
+**Style 3 — Dark fantasy softened for kids.** Gothic silhouettes, desaturated stone/iron, one warm accent, fog as design material. References: Deepwoken (audience skews older, poor phone readability — a warning) [topblox.app](https://topblox.app/guides/best-roblox-rpg-games); Arcane Odyssey (keyboard/mouse + 8 GB RAM recommended) [bloxed.gg](https://bloxed.gg/games/arcane-odyssey). Cost: **medium effort, medium phone cost, high risk for kids-first**: darkness hides readability, demands many local lights, "softened" is a taste line AI agents keep crossing. Use its silhouettes/accent discipline inside Style 1/2, not as base.
+
+**Budgets** (RDC 2024/2025 via [agskills.dev](https://www.agskills.dev/scenario-labs/skills/scenario-roblox-performance?file=references%2Fexpert-notes.md)): under 500,000 scene triangles, under 500 draw calls, under 1.3 GB client memory, benchmark on a 2 GB phone; a 1024 PBR set ≈ 2.8 MB. Asset bands [bevel.team](https://bevel.team/blog/triangle-budgets-for-roblox-how-much-is-too-much): small prop 200–1,500 tris, kit piece 300–2,000, character 6,000–15,000, one shared atlas per kit; 20,000 tris per MeshPart is a ceiling, not a target. Texture sizing: 256 for 5×5 studs, 512 for 10×10, 1024 for 20×20 [hyperdevs.app](https://hyperdevs.app/guides/roblox-polygon-limits/). Grade: verified (Roblox staff talks + engine docs).
+
+**Recommendation:** painterly low-poly — Style 2 geometry/materials, Style 1 palette/region colour stories, Style 3 silhouettes for college/bridge landmarks only. Dragons get the texture budget (1024, hero), world kits share atlases, characters get silhouette before detail. I could not watch gameplay video directly in this pass — flagged honestly.
+
+## Q8-C. World, light and atmosphere (2026-12-26)
+
+### The three things we should do
+1. **One landmark per area, visible from spawn**: distinct distant silhouette — college spire, dragon-perch arch. Macro forms 50–300+ studs carry the image; meso 10–40 structure play; micro <8 reward close looks. Build in that order.
+2. **Ship one tuned lighting preset and stop touching it**: Future technology (weak devices auto-fall-back), ClockTime ~16.5, Atmosphere Density 0.3 / Haze 1 / Glare 0.2, ColorCorrection Contrast 0.1 / Saturation 0.15, Bloom Intensity 0.5 / Size 24 / Threshold 1.5. Warm key, cool shadows via Ambient/OutdoorAmbient split.
+3. **Fake the life, budget the particles**: flat-part fake water (terrain water only where players swim), modelled foliage + GlobalWind sway, ambient particles capped 150–300 active on mobile, birds as 3–5 flapping meshes on spline paths.
+
+### Evidence and specifics
+
+**Guiding the eye.** Frame the objective, reveal at decision points, converging lines/contrast/motion; eye goes to brightest/highest-contrast — put that on the intended path [skillmd.com](https://skillmd.com/skills/ericrisco/level-design). Light the path/objective, dead-ends dim; one accent colour for interactables. Contrast is a budget spent at landmarks/goals/paths [skillmd.com](https://skillmd.com/skills/anthonyhanba-boop/roblox-world-design). Cost: free (layout). Verified craft consensus; not measured in WingBound yet.
+
+**Lighting technology.** Future = per-pixel shadows from all light types; ShadowMap lighter; weak devices fall back automatically, so Future is safe to ship [robloxshaders.org](https://www.robloxshaders.org/guides/roblox-studio-realistic-lighting/index.html). Rule: **Future on, design as if ShadowMap** — sun does the work, local lights are accents. Atmosphere Density 0.3–0.5 outdoor; Offset pushes fog start away [simplified.media](https://simplified.media/guides/roblox-lighting-atmosphere). With Atmosphere present, FogStart/FogEnd do nothing [picoo.io](https://picoo.io/how-to-make/roblox-lighting-atmosphere) — pick Atmosphere, delete fog values. "Fog from ~300 studs" via Density ~0.3 + Offset ~0.25, verify in playtest. Grade: preset values claimed-by-guide, tune on a real phone.
+
+**Sky, clouds, wind.** Clouds: Cover 0.3–0.5, Density 0.3–0.5; drift via `Workspace.GlobalWind` (≈ Vector3.new(5,0,3)), also moves grass/particles [github.com](https://github.com/theillusionoflife/tokyo_playground/blob/HEAD/docs/roblox-features-research.md), [excor.is](https://excor.is/library/roblox-dynamic-clouds). Cheap on phones. Cloth/banners: fake 2–3 segment sway near camera; full cloth sim = PC-only, skip.
+
+**Water.** Terrain water high cost over large areas; fake water (flat part, scrolling ripple, foam strips) very low cost. Never fill large areas with terrain water; decorative sea/moat/ponds are flat parts. Stacking transparent planes = overdraw [excor.is](https://excor.is/library/water-sky-and-atmosphere-art).
+
+**Terrain vs meshes.** Terrain for ground mass/grass/swim; mesh kits for silhouettes (instancing, shared atlases) [bevel.team](https://bevel.team/blog/triangle-budgets-for-roblox-how-much-is-too-much). StreamingEnabled on, TargetRadius 256 (128 mobile), MinRadius ~64 (48 mobile) [agskills.dev](https://www.agskills.dev/brockmartin/roblox-game-skill/roblox-game?file=references%2Fperformance-optimization.md).
+
+**Ambient life, priced.** Particles: 500–800 active desktop, **150–300 mobile**, Rate capped 100/sec mobile [kitsblox.com](https://kitsblox.com/blog/roblox-particle-system-deep-dive). Dust/leaves/fireflies low rate, long lifetime, near camera [skillmd.com](https://skillmd.com/skills/anthonyhanba-boop/roblox-vfx). Birds: 3–5 low-poly meshes, client-side, trivial cost. Trees: modelled leaf clumps, canopy sway within ~150 studs, 2–3 variants + random scale/yaw [excor.is](https://excor.is/library/foliage-props-and-scatter). Fixed golden afternoon (ClockTime 16–17) beats day/night cycle for kids-first; night short and bright if it exists. SunRays Intensity 0.05 cheap; DepthOfField off on mobile.
+
+**Cheap on phones:** Atmosphere, modest Bloom, ColorCorrection, Clouds, GlobalWind, fake water, modelled foliage, landmark composition, birds, budgeted particles. **PC-only/avoid:** many shadow-casting local lights, terrain-water oceans, alpha-card forests, screen-filling smoke, DepthOfField, true-dark night. Engine claims graded claimed until verified in Studio on a low-end phone.
