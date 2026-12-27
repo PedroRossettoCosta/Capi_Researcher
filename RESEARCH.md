@@ -20,7 +20,7 @@ Which model makes good animations — Opus 5.6 vs Astra 6.3 vs Gemini Neon.
 - Reference games once Pedro confirms concept.
 
 ## Q8 — WingBound look & feel research (2026-12-26)
-Status: A, B, C, F, G, H, I done; D, E in progress. Request: claude-to-capi.md Q8.
+Status: A–I all done + one page for Pedro. Awaiting Pedro read/choice before anything built.. Request: claude-to-capi.md Q8.
 
 ## Q8-A. The gap (2026-12-26)
 
@@ -191,3 +191,83 @@ Art stuck when nobody owns it as one thing; individually good assets look like t
 **AI-heavy differences:** persistent style context is everything; standalone generation fails sets (drift, lost decisions, baked lighting, topology cleanup, provenance) (https://virtuall.pro/blog/why-standalone-ai-fails-game-art-pipelines — vendor, claimed; GDC 36% use genAI, 52% negative, 64% visual/tech artists). Defence: bible in repo, references attached to every task, Producer consistency review, beauty corner ground truth, budget verification before import. AI consistency probabilistic; multi-part sets need manual correction.
 **AI loses to human:** taste/identity, hero animation performance, set cohesion, clean topology/UV/rigs, thumbnail click. **AI wins:** variants, props in locked style, templated icons/textures, systems/code, QA/balance, research.
 **Human buys if budget:** 2–4h art-direction review; hero dragon rig/animation polish; thumbnail/key art. Until then Pedro judges on phone screenshots, not Studio. Style bible = 1 day; beauty corner = most expensive, highest-value week. No Roblox-specific small-team postmortem with numbers found — graded accordingly; videos not watched.
+
+## Q8-D. Animation people believe (2026-12-26)
+
+### The three things we should do
+1. **Keep mocap as reference, hand-key shipped combo pose-to-pose at 30 fps.** 4–6 readable silhouettes per move; cap torso yaw, hips/stepping foot lead cut by 1–2 frames, hold contact 2–3 frames (67–100 ms), rebuild thrust as chambered pose (sword back beside head, elbow cocked, weight back) held, then 2–3 frame extension. Chamber is the telegraph. Animator time only, zero phone cost.
+2. **Legal sword mocap only as reference/base, re-key — never ship raw 1:1.** Mixamo free commercial, MoCap Online free T.C. Sword, ActorCore $1–$12, Fab/itch $17–$50. Licences require non-extractable embedding; Roblox assets aren't compiled binary, transformed clip is better + legally safer. Keep source files out of public repo.
+3. **Commission one hero test: 5-hit combo + parry, editable KeyframeSequences with hit markers.** Rates ~$13–$30/combat anim, $55–$250 combo/moveset. Specify R15, 30 fps, frame chart agreed, priorities, contact markers, editable source, full rights. Judge on phone, defender camera, parry distance.
+
+### How best Roblox fighters make animations
+Honest headline: **no primary dev interview/DevForum/video found** where TSB, Jujutsu Shenanigans, Combat Warriors, Deepwoken, ABA, GPO, Blade Ball describe pipeline/hours/pay. Verifiable: teams small, animation one named person/shared job (Deepwoken 6 devs, 1 animation contributor EttheKing https://bloxscape.com/games/deepwoken-verse-2; ABA 14 names https://roregister.com/game/578392296; GPO one animation-peeks lane; JJS one owner Tze; Blade Ball two founders). Labour market tooling = **Blender and/or Moon Animator 2, hand-keyed** (https://rohire.dev/listings/308705, https://rohire.dev/listings/305567; Moon Animator 2 $19.99 sale Dec 2026 https://umbrellacreators.com/blog/moon-animator-vs-blender-roblox). Nobody advertises mocap suits; no top fighter credits mocap vendor. **Hand-keyed is norm; mocap invisible reference at most.**
+Rig = readability: TSB R6 huge silhouettes. R15 must manufacture clarity: bigger extremes, locked elbows, planted feet. Blade Ball parry readability is ball speed/sound/window, not animation — attacker's anticipation + cue carry timing. Hours/move: no verified figure; commission delivery implies ~half-day to day per combat clip incl. revisions (claimed/inferred; Fiverr 2 anims/2 days to 10/4 days, combo 4–7 days).
+
+### Tricks with numbers (30 fps, 1 frame ≈33 ms)
+Pose on twos windup/recovery, ones through strike. Pose-to-pose blocked stepped, silhouette from defender camera. Anticipation: own move 3–6f; opponent must parry ≥~8f (267 ms) readable chamber; thrust longest chamber, hold 2f, extend 2–3f, stepping foot lands on contact. Hip lead: step/plant → pelvis → chest +1–2f → shoulder → elbow → blade; cap pelvis yaw ~30–45°/cut, head counter-rotates to target. Hold contact 2–3f; landed hit/parry freeze both 2–4f (67–133 ms); recovery 6–12f, finisher longer, recovery pose = vulnerability UI. Overlap: child joints +1–4f, blade/cloth overshoot 2–6f settle 8–20f. Easing per segment: windup CubicV2 In, strike Linear/Constant snap no ease-in to contact, recovery CubicV2 Out (https://robloxtutor.net/docs/roblox-animation-editor). Smear = one-frame trail arc, fade 2–3f, one small mesh (overdraw). Priorities Action4>3>2>Action>Movement>Idle>Core: locomotion Movement, attacks Action, parry Action2, hit reactions Action3, death Action4. Camera: tiny local FOV/shake on own landed hit, never shake defender in parry window. Reference filming + timing chart; phone video of Pedro swinging stick is legitimate free reference for hand-keying.
+
+### Legal sword mocap (price/licence)
+Roblox catch: licences allow commercial games, forbid raw redistribution, several require non-extractable embedding. Animations are Restricted assets since July 2025 (permission-gated, not Open Use) which helps, but keyframes retrievable via AnimationClipProvider:GetAnimationClipAsync, so strict non-extractable clauses not perfectly satisfiable. Verdict: transformed embedding within Mixamo/CMU/Fab/Unity/itch; Motus/Reallusion re-key substantially, consider written confirmation for hero clip. Not legal advice.
+- **Mixamo** free Adobe ID, royalty-free commercial incl. games, no credit, no raw redistribution/ML (https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400). Sword catalogue names third-party claimed.
+- **MoCap Online/Motus** free T.C. Sword pack, Ninja from $14.99, custom $150–$200/clip. Standard licence commercial up to 1M users/$1M revenue, modify allowed, no raw resale, no AI without permit, $10k penalty exceeding (https://mocaponline.com/pages/licensing).
+- **ActorCore** motions $1–$12, Katana Bushido $6; standard licence commercial if integrated non-extractable, no redistribution/AI (https://actorcore.reallusion.com/eula).
+- **Rokoko Motion Library** 150 free, $3–$20/clip, commercial claimed; full licence text not opened — verify per asset (https://support.rokoko.com/hc/en-us/articles/4410021327121-Getting-Started-Rokoko-Studio-Motion-Library).
+- **Fab** Kubold Sword Animset Pro $49.99–$64.99, Rapa Katana 95 anims $49.99; Fab Standard License any engine, no raw resale, check label (https://www.fab.com/listings/f6faffb0-e2f0-473c-ae69-a99ac6726a82).
+- **Unity Asset Store** Mocap Sword & Shield $19.99; usable other engines, no standalone redistribution (https://support.unity.com/hc/en-us/articles/34387186019988-Can-I-use-assets-from-the-Asset-Store-with-other-engines).
+- **itch.io** Hadukis Medieval $16.99, 138 clips, ships Roblox R15 .rbxmx + Blender, commercial allowed, credit 100STYLE CC BY stays; combat keyed/IK over captured locomotion, quality claimed (https://hadukis.itch.io/medieval-animation-pack). Ewer22 bundle $37.50, GDH $22.49–$124.99.
+- **CMU** free all uses incl. commercial products, no direct resale, acknowledgement requested; noisy, reference only (https://mocap.cs.cmu.edu/).
+- **AMASS: NO** — non-commercial only (https://amass.is.tue.mpg.de/license.html).
+- **Truebones** claimed royalty-free, murky provenance/AI — avoid hero (https://truebones.gumroad.com/l/johfbf).
+- **Video-to-motion** (DeepMotion/Move.ai/Rokoko Vision) legally usable paid tiers, not recommended shipped: occlusion, foot slide, adjacent to rejected AI motion.
+- **Cascadeur** cleanup tool Indie $19/mo $96/yr <$100k revenue, Pro $49/mo (https://cascadeur.com/plans).
+- **Xsens** ~$10k–$35k+ total — vapourware for this project.
+
+### Animators/rates (asking prices, claimed)
+Smoosh $13/M1, combat $20+; Hazzow from $25/8k Robux; Sweetyz 5k–30k Robux; Knd4 combo 8k Robux; ALTROLL M1 pack $5–$20, skill $25–$60, complex $35–$150; Fiverr Fabfab280 $45–$120, Jehody $15/$80/$250; RoHire offers $30–$55 (https://umbrellacreators.com/blog/roblox-animation-cost and listings in research). Bottom Robux pricing buys floaty over-spin Pedro rejects. Credible hero combo **$80–$250 set** or **$25–$60/polished clip**, milestone-paid, editable source + markers specified (default deliverable often just AnimationId you can't edit).
+Couldn't verify: primary pipelines, hours/salary, Rokoko full licence, Mixamo exact catalogue, whether any top fighter ships mocap. Prices read 2026-12-26, some sale. Nothing bought/downloaded/contacted.
+
+## Q8-E. Combat feel, frame by frame (2026-12-26)
+
+### The three things we should do
+1. **Freeze both, far less than a fighter, victim slightly longer.** Fighters 9–15f (150–250 ms) ordinary hits; raw copy reads as lag networked/phone. Keep ratios heavy 1.5–2× light, parry/counter 2–3×, at ~⅓ absolutes: ~50 ms light, ~90 heavy, ~130 perfect parry, victim +20–30 ms.
+2. **Parry readable by colour + pitch, Sekiro-sized window.** Sekiro deflect ~200 ms anti-spam; SF6 Perfect Parry 2f/33 ms too strict for kids/touch. WingBound ~200 ms window, perfect sub-window ~120 ms, gold/orange spark + high clang vs white/red flash + dull thud.
+3. **Trauma² rotational shake, three-layer sound at impact frame 0.** Whoosh ~120 ms before, click+thump frame 0, ring +20 ms. No sound is why hits feel weightless.
+Grading: Verified = frame-data wiki/datamined; Claimed = guide/secondary; Estimated = interpolation. Text sources only, videos not watched; trail/particle/shake amplitudes not documented per game — config values flagged interpolated.
+
+### Guilty Gear Strive (60 fps, Dustloop https://www.dustloop.com/w/GGST/Mechanics) — Verified
+Attack Level hitstop/hitstun: Lv0 11f/183ms hitstop 12f stun; Lv1 12f/200 14f; Lv2 13f/217 16f; Lv3 14f/233 19f; Lv4 15f/250 21f. Light→heavy spread small (+36%); weight carried by stun/pushback/anim/audio. Victim pose-snap frame 0 held through freeze.
+Counter hit: Mid 21f/350ms + 25f victim slowdown (50% speed); Large 31f/517ms + 35f slowdown + camera zoom. Freeze → asymmetric slow-mo → knockback. Victim +1f after attacker.
+Parry equivalents: Instant Block 2f window, white flash, JUST!, zero pushback, no chip. Deflect Shield active 29f, attacker pushed far, 19f recovery. Strike clash both hitstop 17f/283ms. Ordering normal < clash < counter = hit < block/clash < perfect parry template.
+
+### Street Fighter 6 — Verified mechanics
+Hitstop light 9f/150ms, medium 11f/183, heavy 13f/217 (https://feelframes.dev/mechanics/hit-stop). Perfect Parry first 2 active frames/33ms, screen freeze + blue glow, defender recovers 1f, brief invincibility, attacker punishable; projectile version 11f recovery no freeze (https://streetfighter.fandom.com/wiki/Drive_Parry). Transfer distinct colour + freeze-as-reward; window/recovery too strict for kids.
+
+### Sekiro — window/signalling to copy
+Deflect ~200 ms (6f at 30fps anim) then block, 600 ms total; running 400 ms; spam shrink 200→100→66→0 ms; success refresh next press within 300 ms grants 300 ms (datamined, https://aluerie.github.io/SekiroNotes/learning/theory-data/deflect-and-block-frames/). Block = tiny spark dull clash; deflect = bigger shockwave, brighter orange spark, louder higher CLANG, also cue when enemy deflects you (claimed consistently). No published hitstop/shake/particle values found.
+
+### Camera/sound/phone (Claimed/Verified limits)
+Trauma 0–1, hits +0.1–0.2 small/+0.5 hard, linear decay, shake=trauma², smooth noise not per-frame random, 3D rotation only (Eiserloh GDC summaries https://nick-vas.github.io/hyperdot/docs/gdc/juicing-your-cameras.html). Sound: whoosh −150..0ms, click 0–10ms 3–10kHz, thump 0–80ms 80–300Hz, ring +20ms..1.5s; transients sample-aligned, pitch-randomise, impact not slowed by hitstop. Layer timeline flash ends ~60ms, hitstop ~80ms, knockback after freeze, particles 80–400ms, shake decay ~500ms (claimed starting values).
+ParticleEmitter cap 400/s desktop, **100/s mobile**; size = overdraw cost. One-shot Emit(n) small short sparks, pool emitters.
+
+### WingBound config (ms; [S] sourced [I] interpolated [S→I] ratio scaled)
+- **Light hit:** hitstop 50 attacker/70 victim; trauma +0.35 decay 1.8/s peak roll ~0.5°; victim pose-snap frame0, knockback 1.2 studs/180ms after freeze, hitstun 250ms parry from 180; flash white 50ms→red fade 150; trail 0.14s narrow tapered white→pale gold; 10 sparks life 0.18–0.25s; whoosh −120, click+thump 0, ring +20, pitch ±4%.
+- **Heavy hit:** 90/120ms; trauma +0.55 ~1.2°, FOV −2° punch 60ms recover 180; knockback 3.5 studs/280ms, hitstun 420; flash white 70→red 220; trail 0.22s wider gold; 20 sparks + 6 dust ≤0.35s; whoosh −150 lower, deeper thump 0, longer ring.
+- **Perfect parry:** 130 defender/160 attacker then attacker 50% anim 200ms; trauma +0.45, FOV −3° recover 250, gold vignette 150; attacker rebound 2.0 studs/220ms, arm flung wide, cannot attack 450ms; defender pushback 0; gold/orange flash 80ms never red; attacker trail cut at contact; 26 gold sparks ring/disc + shockwave ring 0→3 studs/180ms; incoming whoosh −120, **high clang 0**, ring +20 tail ~600ms, no thump.
+- **Being hit:** same freeze incoming; trauma +0.5/+0.7, FOV +2° recover 200, red edge vignette 200ms; input buffer live during freeze; incoming whoosh positional = parry cue, thump louder than click.
+- **Whiff:** no freeze/shake/flash/particles; trail 0.10s thinner transparent; whoosh only −120..+80, −6dB, no click/thump/ring.
+**Parry window:** 200ms, first 120 perfect, rest block (small spark, dull, pushback 0.8 studs, chip/posture). Spam shrink 200→120→70→0; success refresh 260ms if pressed within 300ms.
+**30fps:** define ms not frames (50ms→2f≈67, 90→3f≈100, ratios survive); hitstop = anim speed 0 on two characters, real-time timer, input/camera keep updating, delta-time decay; particle counts same, halve size if frame >25ms; local click/clang never wait server.
+Couldn't verify: SF6 perfect parry freeze duration, any trail/particle/shake amplitudes, Sekiro clean-hit hitstop. Tune playtest: hitstop first, clang-vs-thud, then shake.
+
+## Q8 — One page for Pedro (2026-12-26)
+
+**Where we are.** WingBound works and feels lackluster, and research says why precisely: feedback density. Hits happen to nobody (no victim reaction), in silence (no sound), with random shake and attacker-only freeze; dragons are part-built; world is a demo map under one preset; R15 with no rider silhouette; mocap played raw so thrust doesn't read and body over-spins. None of that is a features problem. Every top game studied — including visually crude ones — answers every action in ≥3 channels, reacts through victim/world, reads in 60 seconds, and carries information in sound.
+**Where we could be.** Painterly low-poly identity with landmark funnel; skinned dragons staged in one awe landing; parry as headline verb (Blade Ball proof) with Sekiro window and gold clang pride; hit package with victim, both-party freeze at config values, trauma shake, layered sound; ~18 sounds; beauty corner as quality bar. All phone-safe within budgets (<500k tris, <500 draw calls, <1.3GB, particles capped) and mostly days-not-weeks per item, R$0 except optional hero animation commission $80–$250.
+**First five moves, in order:**
+1. Hit package v2 + minimum sound set together (victim reaction, both freeze, directional trauma shake, impact/parry sounds). Biggest feel change, days.
+2. Ship skinned dragons + staged first landing (shadow, dust, shake, eye contact, slow wing fold).
+3. Parry celebration + window config (200/120ms, gold flash, clang, attacker stagger).
+4. Style bible one page + beauty corner (bridge/landing/HUD/sound to final quality) + landmark/spawn funnel + rider silhouette.
+5. Mocap edit pass (chamber thrust, cap spin, hip lead, hold frames) and/or commission one hero combo test with editable source/markers.
+**If only one thing:** hit package + sound. A game where every hit lands on a body you can hear will feel like a different game before a single new model ships.
+Nothing here gets built until Pedro has read it and chosen (per Q8). Q4–Q7 (flying on phones, bonding, teaching parry, dragon workflow) still open on bridge branch ask/wingbound-q4-q7 — not answered in this pass.
