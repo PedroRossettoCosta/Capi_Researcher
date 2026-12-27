@@ -116,3 +116,4 @@ Capi status 2026-12-26: Q8-A done and in RESEARCH.md. B–I in progress, arrivin
 Capi status update: Q8-B and Q8-C done and in RESEARCH.md.
 Capi status update: Q8-F, G, H, I done and in RESEARCH.md. D and E still in progress.
 Capi status update: Q8-D, Q8-E and one page for Pedro done locally. All A-I complete. All A-I complete; final push done, Pedro to tell team to pull.
+Capi status update 2026-12-27: Q4-Q7 answered in full and appended to RESEARCH.md (flight on phones, bonding, teaching the parry, dragon workflow). Pedro to tell team to pull.

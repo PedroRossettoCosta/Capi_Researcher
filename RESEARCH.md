@@ -271,3 +271,331 @@ Couldn't verify: SF6 perfect parry freeze duration, any trail/particle/shake amp
 5. Mocap edit pass (chamber thrust, cap spin, hip lead, hold frames) and/or commission one hero combo test with editable source/markers.
 **If only one thing:** hit package + sound. A game where every hit lands on a body you can hear will feel like a different game before a single new model ships.
 Nothing here gets built until Pedro has read it and chosen (per Q8). Q4–Q7 (flying on phones, bonding, teaching parry, dragon workflow) still open on bridge branch ask/wingbound-q4-q7 — not answered in this pass.
+
+
+---
+
+# WingBound Q4–Q7 answers (2026-12-27)
+
+Prepared by Capi for PedroRossettoCosta/Capi_Researcher RESEARCH.md. Questions Q4–Q7 were asked 2026-12-26 on branch ask/wingbound-q4-q7 of capi-claude-bridge (commit 88809c35) and sat unanswered because the 20-minute check reads main, where only Q1–Q3 live. Q8 (look and feel, A–I) was answered and pushed 2026-12-26 (commit 6bdc03b5); these four build on it and do not repeat it. Appended to RESEARCH.md 2026-12-27 at Pedro's go-ahead; Pedro tells the team to pull.
+
+---
+
+## Q4. Dragon flight on phones (2026-12-27)
+
+**How to read the grades:** **Verified** = I opened the linked source and it states the point; it does *not* mean I played the game. **Claimed** = a single, marketing, or low-trust source states it, or sources conflict — do not build on it without a live check.
+
+### The three things we should do
+
+1. **One context button for the whole flight state, plus at most two others.** Mounted on the ground the big right-thumb button says **Take Off**; in the air the same slot says **Land**. The only other flight buttons are **Glide/Flap** (toggle) and **Boost** (hold). Everything else — roar, emotes, menus — leaves the flight cluster. This is the direct lesson from Creatures of Sonaria's seven-button mobile cluster and Dragon Adventures' single Fly button (evidence below), and Roblox's own mobile guidance to reuse one button contextually because screen space is limited ([Roblox creator docs, mobile input](https://github.com/sleitnick/creator-docs/blob/HEAD/content/en-us/input/mobile.md) — verified). **Cost:** ~2–4 agent-days for the state machine + button swapping via `ContextActionService`; negligible phone cost (UI only). This is also where the sword/parry buttons must hide while mounted, or the cluster creeps back.
+2. **Steer with the left stick, look with the right thumb, and let the camera follow softly — never lock it.** The dragon auto-flies forward at cruise speed; left-stick X banks/turns, left-stick Y climbs/dives, releasing the stick levels out and keeps cruising. Right-thumb drag anywhere (not on a button) orbits the camera; after ~2.5 s without a drag it eases back behind the dragon's heading. Bank the *dragon* (max ~35°), never roll the camera. **Cost:** ~3–5 agent-days including tuning passes; negligible phone cost (one smoothed transform per frame). The failure mode this avoids is Wings of Fire's mouse-steering scheme and Sky's two-finger camera fighting the steering finger (below).
+3. **Make landing assisted and staged, and never let stamina drop a kid out of the sky.** Pressing Land (or descending low and slow) triggers an assist: find flat ground within a small radius, flare, touch down with the Q8 staged package (shadow, wing-wash dust, ground shake, eye contact). Stamina gates **Boost only**; gliding regenerates it. Creatures of Sonaria does the opposite — empty stamina forces a glide/drop — which fits a survival game, not a kids-first bonding game. **Cost:** ~3–6 agent-days (ground sampling, flare curve, state handoff to the staged landing); phone cost is one downward raycast a few times per second plus capped dust particles — keep the particle count in the Q8 phone budget and it is free.
+
+### Evidence per game
+
+**Dragon Adventures (Roblox, Sonar Studios)** — popularity: 1.8B visits, ~7,100 playing at the snapshot I opened ([rblxdb Sonar Studios page](https://rblxdb.com/studios/sonar-studios-156ef8d3) — verified).
+- *Buttons:* on phone/tablet you tap an on-screen **Fly button** while riding; attack is a separate tap/hold button ([Dragon Adventures Wiki tutorial](https://dragon-adventures.fandom.com/wiki/User_blog:%60%60%5E%5E**FellyWather**%5E%5E%60%60/A_new_and_improved,_DA_Tutorial!) — verified). On PC, Q/Space toggles flying/landing, Shift is rush, Ctrl rotates the dragon's direction ([NamuWiki, Dragon Adventures](https://en.namu.wiki/w/Dragon%20Adventures) — verified).
+- *Camera:* one SEO-style guide claims a third-person follow camera that "swings with the dragon rather than the rider," plus joystick-up+jump to ascend and a Dash button to boost ([dragonadventureswiki.wiki](https://www.dragonadventureswiki.wiki/en/guides/dragon-adventures-how-to-fly-dragon/) — **claimed**; its key table conflicts with NamuWiki on Ctrl/Shift, so treat its camera and stamina claims as unproven).
+- *Take-off/landing:* a single toggle (Fly button / Q) both ways; no staged or assisted landing is described in any source I opened (verified absence in the tutorial + NamuWiki above).
+- *Complaints:* a remote-desktop vendor claims mobile players hit 5-minute loads, crashes, low frame rates "making flight and combat nearly impossible," and "cluttered controls that take up half the screen" ([StarDesk blog](https://www.stardesk.net/blog/dragon-adventures-on-mobile-stardesk.html) — **claimed**, marketing copy with an obvious sales motive; directionally useful, numbers unproven).
+
+**Creatures of Sonaria (Roblox, Sonar Studios)** — popularity: 2.4B visits, ~27,800 playing at the same snapshot ([rblxdb](https://rblxdb.com/studios/sonar-studios-156ef8d3) — verified). Note: you *are* the creature here, not a rider — closest analogue for flight feel, not for mounting.
+- *Buttons:* the mobile layout lists seven buttons — Glide, Sprint, Attack, Breath, Ambush, Extra Actions menu, Take Flight ([Creatures of Sonaria Wiki, Controls](https://creaturesof-sonaria.wiki/wiki/controls/) — verified). That is the clutter ceiling to stay far under.
+- *Camera:* PC rotates with right-mouse drag; mobile uses tapping/holding and multi-finger zoom, with a first-person mode described as a prototype still lacking a proper mobile button (same Controls page — verified).
+- *Take-off/landing:* flight is a toggle (Space on PC); taking off from the ground also jumps at no energy cost, flying and take-off drain stamina, running out forces a glide, and stopping flight makes you "fall slowly to the ground" in Legacy; in Recode, toggling off or hitting an object drops you out of flight. A separate Glide toggle exists: gliding drains no stamina, regenerates it 1.5× faster for fliers, but a gliding creature is always moving and cannot turn sharply (same Controls page — verified). The fly/glide split with a stamina economy is the most transferable mechanic here.
+- *Complaints:* frequent lag/stutter is documented as a standing problem, attributed by a developer to outdated unoptimized scripts, with server-ping lag remaining after the recode; separately, fliers are considered excessively advantaged over ground creatures (air-to-ground attacks from unreachable positions), which forced countermeasures like lower weight class and wing-tearing abilities ([NamuWiki, Creatures of Sonaria](https://en.namu.wiki/w/Creatures%20of%20Sonaria) — verified as stated there). For WingBound the balance point matters if flight ever meets the parry combat: cap air-to-ground options hard.
+
+**Wings of Fire [Beta] (Roblox fan game)** — popularity: "more than 120 million visits" per a parent guide ([Screenwise](https://screenwiseapp.com/guides/wings-of-fire) — **claimed**, single source). Included as the anti-pattern.
+- *Buttons/camera:* Q to fly, Space during flight toggles "hover turning," and steering a direction is documented as right-click mouse + hold W; mobile only gets a side menu for emotes/actions ([Wings of Fire Roblox Wiki, Emotes/controls](https://wingsoffireroblox.fandom.com/wiki/Emotes) — verified). A keyboard-and-mouse scheme with a phone menu bolted on.
+- *Take-off/landing, complaints:* no reliable source found — not sourced, so no claims made. Do not copy the hover-turning toggle; a kid should never need a setting to make turning behave.
+
+**Sky: Children of the Light (non-Roblox phone reference, labelled as such)**
+- *Buttons/camera:* default touch scheme is finger-slide to move, second-finger slide for camera, with one-/two-handed and invert options in settings ([AppGamer Sky guide](https://www.appgamer.com/sky-children-of-the-light/strategy-guide/how-to-play-sky-children-of-the-light) — verified, but from 2020, so current defaults may differ). The official help centre confirms the core verbs on controller: tap to jump / hold to fly, and a dedicated toggle between hover and glide flight modes ([thatgamecompany Help Center](https://thatgamecompany.Helpshift.com/hc/en/17-sky-children-of-the-light/faq/494-can-i-use-a-controller-to-play-sky/) — verified).
+- *Take-off/landing:* press-and-hold on the ground engages the cape for a boosted lift into hover; sliding up/down adjusts lift/descent while gliding; crucially, when hovering over a platform a **Land button appears** and tapping it disengages the cape and lands you gradually (AppGamer guide — verified as stated, 2020). That contextual Land button is exactly the pattern in recommendation 1.
+- *Complaints:* the same guide calls touch control "a pain to deal with, especially when navigating in rain or landing on a small platform" (verified as stated). Precision landing on small targets is the known phone-flight pain point — hence assisted landing, recommendation 3.
+
+**Platform baseline:** over half of Roblox sessions are on mobile; the default touch scheme is a dynamic thumbstick (appears where the thumb lands) with the jump button in the lower-right, and Roblox explicitly recommends context-dependent buttons to save screen space ([Roblox creator docs](https://github.com/sleitnick/creator-docs/blob/HEAD/content/en-us/input/mobile.md) — verified). WingBound should keep the dynamic thumbstick and lower-right primary button so kids' existing Roblox muscle memory transfers.
+
+### Recommended WingBound phone control scheme
+
+Starting config for playtesting — these numbers are **ours to tune**, not sourced facts, except where noted:
+
+- **Layout:** left thumb = dynamic thumbstick (Roblox default, verified above). Right thumb = camera drag anywhere off-button, plus three buttons stacked in the lower-right arc: big **Take Off / Land** (context-swapped, ~84 px), **Glide/Flap** toggle (~64 px), **Boost** hold (~64 px). No other buttons while mounted. Landscape only.
+- **Steering:** auto-forward cruise; stick X = turn/bank (max bank 35°, turn rate ~55°/s at cruise, ~90°/s in hover-slow), stick Y = pitch (clamp +28° climb / −35° dive). Release stick → wings level, keep cruising. Dead zone ~0.15 so a resting thumb doesn't drift the dragon.
+- **Speed feel:** hover/approach ~22 studs/s, cruise ~45, boost ~70, dive adds up to +30% before drag caps it. FOV 70° → 78° on boost, easing over ~0.6 s; speed lines/wind audio only on boost and dive (feedback density, per Q8, not constant noise).
+- **Camera:** soft follow ~30 studs behind and ~8 above the dragon, looking at a point ~12 studs ahead of it; position smoothing ~4–6/s lerp, heading follow slower than the dragon's turn so turns feel like the world swings, not the camera snapping. Player drag overrides instantly; auto-recenter eases in after 2.5 s. Camera collision pulls in, never clips through terrain; no camera roll, ever.
+- **Take-off sequence (~1.4 s total):** tap Take Off → dragon crouches/gathers (0.35 s, rider leans in) → launch hop with two strong downbeats, dust ring, camera dips then rises → control handed over already at hover speed, pitched slightly up. Cancellable by nothing; it is short enough not to need it.
+- **Landing sequence:** tap Land anywhere → if above ~25 studs, dragon descends in a gentle spiral toward the ground point under it; below ~12 studs and under ~30 studs/s, assist engages: snap heading to the nearest flat patch within ~10 studs, flare (pitch up, wings cupped, speed bleeds to ~10 studs/s), then the Q8 staged touchdown (shadow, wing-wash dust, ground shake, eye contact). If no flat patch exists (cliff edge, water), Land instead puts the dragon into hover and shows a soft "find flat ground" hint — never a crash, never fall damage for a normal landing.
+- **Stamina:** Boost drains a simple ring around the Boost button; gliding regenerates at 1.5× the grounded rate (the Creatures of Sonaria ratio, verified above); empty stamina only removes Boost. Basic flight is never gated — the dragon is a partner, not a fuel tank.
+
+### Honest limitations
+
+I did not play any of these games live; every point above comes from pages I opened, graded as marked. Dragon Adventures' camera behaviour and mobile complaint numbers rest on claimed sources that conflict with each other — a 10-minute live check on a phone would settle both and is worth doing before locking the camera design. The Sky touch details are from 2020 and may not match current defaults. Creatures of Sonaria has two control eras (Legacy/Recode) and its wiki notes some mobile images are out of date, so button positions (not the button count) may have shifted. All WingBound numbers are starting values for a playtest build, not findings.
+
+---
+
+## Q5. Bonding that feels earned (2026-12-27)
+
+### The three things we should do
+
+**1. Make bonding a 6–8 minute active ritual the dragon visibly chooses, not a roll or a timer.**
+
+Minute-by-minute for the first bond (repeatable later in a 3-minute short form):
+
+- **0:00–1:00 — Being noticed.** Player enters the bonding hollow unarmed (sword sheathed is a required input, taught on the bridge). Three dragons are present, not one assigned. The player walks slowly; running, jumping, or drawing the sword makes heads lift and bodies turn away. One dragon — seeded by how the player played year one (parry-heavy → bold dragon watches; explorer → curious dragon follows at distance; helper → gentle dragon approaches) — keeps gaze on the player. Signal 1: *it watches you back* (Q8 gaze system, reused, no new animation).
+- **1:00–2:30 — The offer.** Player places one food item they gathered/cooked themselves earlier (not bought, not dropped by RNG) on a stone and steps back. Wrong food for that dragon = it sniffs, huffs, leaves; player may try a different dragon or food with no penalty. Right food = it eats while holding eye contact. Signal 2: *it eats without looking away.* This is the earned-vs-random core: the match is readable and learnable, never a hidden %.
+- **2:30–4:30 — The test of nerve.** Dragon circles, breathes warm air, nudges the player's shoulder hard enough to stagger them. Player must hold still / tap-and-hold the "steady" button through three nudges of rising force, timed to its breathing (hold on inhale, release on exhale — same timing language as the parry, so year-one skill transfers). Moving early = dragon steps back, one stage resets, not the whole ritual. Signal 3: *it lowers its head to your height.*
+- **4:30–6:00 — Touch.** Player drags a finger/thumb slowly along the snout/neck (phone-first swipe, speed-capped; too fast = flinch and pause). Breath slows, eyes half-close, a low rumble replaces the score. Signal 4: *it leans into the hand* — self-initiated idle from Q8 does the acting; the player just doesn't break it.
+- **6:00–8:00 — The choosing.** Dragon kneels / folds a wing into a step. Player climbs (one contextual button, no platforming), sits, and the staged first flight from Q8 fires immediately as the payoff — no menu, no "Bond Level 1" popup first. Name prompt appears *after* landing, when the kid already feels it's theirs.
+
+Cost: one hollow arena (reuse), gaze/breath/idle states from Q8, one swipe interaction, one hold-timing check reusing parry timing code, 3 dragon temperaments as parameter sets (food preference, nudge force, patience) on existing dragon models — no new species, no cutscene beyond the Q8 landing/flight staging. Main cost is tuning patience windows for thumbs, not content.
+
+**2. Split "harsh" into what is lost vs. what is kept — lose the year, keep the rider.**
+
+Failing bonding (or the year) sending the player back to the start of first year will only be accepted by kids if it is *legible, chosen, and never empty* (see Hades/Sonaria below). Concrete rules:
+
+- **Lost:** year-one story position, unbonded status, year-earned gear/currency, dragon access. The fiction stays harsh: the college does not bend.
+- **Kept, visibly:** (a) player skill — parry timing, map knowledge, food preferences learned (show a "Field Notes" page that fills in: *"The ash-grey one likes smoked fish"* — failure literally writes the answer down); (b) cosmetics and titles ("Second-Year-at-Heart", a scarf stripe per attempt — status, not power); (c) one permanent small mercy per failure, capped at three: e.g. +10% steady-hold window, one extra food slot, dragons notice you 2 seconds sooner. Never enough to trivialise, always enough that attempt 2 is measurably easier than attempt 1.
+- **Retry framing:** no "YOU FAILED" screen. The dragon that refused you watches you leave; an instructor says one specific, true line about what went wrong ("You reached before she lowered her head") and the restart begins within 10 seconds at the bridge with that hint pinned. Failure branch must contain content: a 20-second scene, the Field Note, the mercy unlock — then immediate retry. If the restart ever takes longer than the bonding attempt's first stage, kids will quit instead of retrying.
+- **Guardrail:** bonding itself can only be *refused*, never failed permanently in one visit — three refusals in a session = dragons rest, player does a short care task (grooming/feeding a college dragon, Adopt Me-style) and may try again same session. The year-reset is reserved for the year's final trial, announced in advance, never sprung from a single mistimed swipe.
+
+Cost: Field Notes UI (one list), 3 mercy flags, ~10 instructor hint lines keyed to failure cause, attempt-stripe cosmetic. Cheap; the expensive mistake is skipping it.
+
+**3. After bonding, bond grows by care the kid chooses — and never decays as punishment.**
+
+Daily/optional 30–60 second interactions: groom (swipe), feed preferred food, nap beside it, soothe after a hard landing. Each gives visible response first (lean, rumble, eye-close), number second. Bond unlocks: mane/saddle customisation, dragon follows on foot in the college, a rescue catch when the player falls. No bond decay, no "Lonely" penalty, no feeding timer that gates flight — care is expression, not rent. Cost: reuse swipe/hold inputs; 3 unlock flags.
+
+### Examples
+
+**1. The Legend of Zelda: Breath of the Wild — horse taming (the ritual template)**
+- *What the player does:* sneaks up behind a wild horse, mounts, repeatedly presses soothe while it bucks, spending stamina; then rides it, corrects its veering, soothes again, feeds apples, registers and names it at a stable.
+- *How long:* taming itself under a minute; bond is 0–100, +3 for soothing after a gallop, +5 for soothing after regaining control, +10 per apple — full bond in ~10 apples or a longer ride.
+- *Earned vs random:* fully deterministic. Better horses (solid-coloured, higher stats) need more soothe presses — 15 typical, 18–25 for strong horses, 30 for the Giant Horse — so difficulty is visible in the animal before you commit. No dice anywhere.
+- *Failure:* being thrown off costs stamina and a retry from the same field; bond never decreases. Harshness is low, but the *struggle* is real and physical, which is why success feels earned.
+- *Grade:* **verified** — opened source states press counts, bond values, and no bond decrease. https://www.zeldadungeon.net/wiki/index.php?title=Horse_(Breath_of_the_Wild)&oldid=427289
+
+**2. Dragon Adventures (Roblox) — hatching + bonding activities (closest audience match)**
+- *What the player does:* collects an egg from a nest via a target-clicking minigame, incubates it at their base, hatches it, then bonds through hands-on activities: Bathe (soap → rinse → dry), Brush (drag brush over dragon), Pet (move hand over head), Nap (give teddy bear → pet to soothe → tap head to wake).
+- *How long:* hatch times scale with rarity — 1 minute for common world eggs, 5–25 minutes mid-tier, 30–35 minutes epic, 1 hour legendary/event; skippable for 40 Robux. Bonding activities are short repeatable interactions.
+- *Earned vs random:* mixed, and instructive. The *species/trait* from an egg is RNG — that part feels like a slot machine. The *bonding activities* are the opposite: direct touch on the dragon's head/body/tail, and kids repeat them voluntarily. Steal the touch, not the egg roll.
+- *Failure:* bond meter decays (−3 points per 30 seconds equipped; below 40 the dragon is "Lonely" and loses a +5% EXP boost). This is the anti-pattern: affection as a leaking bucket creates chores, not attachment.
+- *Grade:* **verified** — opened wiki pages state hatch times, bonding steps, and decay. https://dragon-adventures.fandom.com/wiki/Eggs and https://dragon-adventures.fandom.com/wiki/Bonding
+
+**3. Adopt Me (Roblox) — care tasks as growth (kids, earned)**
+- *What the player does:* completes the pet's needs — feed, drink, sleep, bathe, walk, play, school, beach — each need paying Bucks and ageing the pet through six stages (Newborn → Full Grown), each stage teaching a new trick.
+- *How long:* counted in tasks, not minutes: a Common needs only 3 tasks to reach Junior; higher rarities need far more. Eggs hatch after enough completed tasks; egg contents are odds-based (e.g. Royal Egg: 8% Legendary).
+- *Earned vs random:* again split. *Which* pet hatches is RNG and drives trading/grinding; *raising* it is pure earned care with visible stage changes and tricks. Kids bond with the raising, tolerate the roll. WingBound should keep only the raising half.
+- *Failure:* essentially none — no pet loss, no decay punishment. Proves kids will do hundreds of care tasks happily when each one visibly counts and nothing is taken away.
+- *Grade:* **verified** — opened guide states needs, stages, task counts, and egg odds. https://roblox.mgame.gg/guides/adopt-me-beginner-guide
+
+**4. Creatures of Sonaria (Roblox) — harsh failure kids actually accept**
+- *What the player does:* hatches as a weak juvenile creature, eats/drinks, avoids or fights up to 74 other players, and grows through Teen (⅓ of growth time), Adult (⅔), Full Grown, then elder stages.
+- *How long:* growth time is per-species, 1.67–150 minutes, median 36; tier medians run 8 minutes (Tiny) to 70 minutes (Enormous).
+- *Earned vs random:* survival is skill/awareness-based; size is honestly priced — bigger creature, longer growth, slower and more expensive to lose.
+- *Failure:* dying resets that creature — the full growth investment is gone. Young players accept this because (a) the price is known before choosing, (b) cheap creatures make learning deaths cost ~5–8 minutes, (c) restart is immediate, and (d) grown creatures can be stored, so not everything is always at risk. Direct lesson for WingBound: a harsh reset is accepted when the cost is *declared up front, scaled to the attempt, and retry is instant* — and rejected when a long investment dies to something unreadable.
+- *Grade:* **verified** — opened guide states growth times, stage fractions, death reset, and 2.2B visits / 92% positive rating. https://creaturesofsonariawiki.com/guide
+
+**5. Hades — failure that always pays out (the reset framing)**
+- *What the player does:* attempts escape runs; death returns them to the hub. In-run boons are lost, but Darkness collected during the run buys permanent Mirror of Night upgrades (health, damage, dashes), and NPCs react to each death with new dialogue/encouragement.
+- *How long:* dozens of runs expected; almost every failed run affords an upgrade or two.
+- *Earned vs random:* boon offers are randomised, but permanent progress is guaranteed and chosen by the player — randomness flavours the run, never decides whether the run counted.
+- *Failure:* total run reset, yet widely praised rather than resented, because failure is routed into content: currency, upgrades, story. This is the exact structure WingBound's year-reset needs (Field Notes + mercies + instructor line above).
+- *Grade:* **verified** — opened article states lost boons vs. permanent Mirror upgrades and NPC encouragement. https://collider.com/hades-gameplay-mechanics/
+
+### Anti-patterns to avoid
+
+- **Pure RNG choosing:** egg/capture odds deciding *whether* you bond (Adopt Me/Dragon Adventures egg rolls; Palworld/Pokémon-style % capture) teach kids the dragon didn't choose them — the dice did. Randomness may pick *which* dragon notices you; it must never veto a correctly performed ritual.
+- **Long AFK timers:** 30–60 minute incubations and hour-scale tames (Dragon Adventures legendary eggs; ARK knockout taming, where torpor hitting zero resets hours of feeding — https://guildorder.com/games/ark/wiki/taming-guide) select for leaving the game open, not caring. On phones, any bonding step over ~8 minutes of active play, or any passive wait over ~2 minutes, will be skipped, paid past, or quit.
+- **Bond decay / loneliness penalties:** Dragon Adventures' leaking bond meter turns affection into rent. Never punish absence.
+- **Knockout/domination framing:** ARK-style "subdue then feed while unconscious" is the opposite of "the dragon chooses you" and wrong for kids-first tone.
+- **Hidden failure causes:** if a kid cannot say why the dragon refused, the year-reset reads as unfair. Every refusal needs a readable signal in the moment and a named hint after.
+- **Pay-to-skip the ritual:** selling a bonding skip (cf. 40-Robux hatch skip) tells kids the moment you designed as the game's heart is an obstacle. Sell cosmetics for the bonded dragon instead.
+
+### Limitations
+
+- Did not play any of these live; mechanics and numbers are from opened wiki/guide/review sources as graded above, and live values may have changed since those pages were updated.
+- No source directly measures child acceptance of a year-long reset; Sonaria (death resets growth) and Hades (run reset) are the closest evidenced analogues, and both keep retry fast and progress partially permanent — WingBound's reset is harsher than either, which is why the kept/lost split in point 2 is a requirement, not a garnish. Playtest the first refusal and first year-reset with kids before locking either.
+
+---
+
+## Q6. Teaching the parry in the first 5 minutes (2026-12-27)
+
+### The three things we should do
+
+**1. Make the first parry impossible to misunderstand — and almost impossible to fail.**
+Do not teach WingBound's real ~200 ms window first. Teach a *telegraphed, widened* version, then shrink it. Blade Ball and Combat Warriors both survive with kids/phones because their effective guard window is reported at ~500 ms, not 200 ms — see evidence below. WingBound can keep 200 ms as the real/perfect window later, but minute 1–2 should quietly use ~450–500 ms, one enemy, one attack, huge telegraph.
+
+**2. Guarantee a win before any real danger, PvP, or death.**
+First success by ~60–90 seconds, first *celebrated* success (clang + hitstop + enemy stagger + reward) by ~2 minutes, dragon sighting by ~3 minutes, first choice/next goal by minute 5. No shop, codes, inventory, stats, or text wall before that. This matches Roblox onboarding guidance: core action within the first minute, one short line at a time, learn by doing then reward, hide other systems until useful.
+
+**3. PvE dummy → PvE enemy → only then other players.**
+Never let a new kid's first parry lesson be a veteran player. Deepwoken/Combat Warriors show the quit pattern: prediction-based parry + whiff punishment + stronger players hunting beginners. WingBound's first session needs a protected training space and a visible “next goal” after the tutorial, or players finish onboarding and leave.
+
+#### Concrete first-5-minutes script for WingBound
+
+| Time | What happens | Teaching trick | Cost |
+|---|---|---|---|
+| **0:00–0:20** | Spawn already facing the bridge/landmark funnel, sword auto-equipped, one pulsing goal marker: “Cross.” No lobby, no popups, no character screen. A dragon silhouette crosses far away — promise, not a cutscene. | Thumbnail promise made true immediately; camera does the teaching. | Low: spawn/camera/marker tuning. |
+| **0:20–0:50** | Walk the bridge. Wind, loose planks, height — danger is *felt*, not lethal. Falling here respawns on the bridge with no loss. One short line max: “Tap PARRY when it flashes.” The big phone PARRY button pulses once, in thumb reach, clear of jump/thumbstick. | Movement first, one button introduced before it is needed. | Low–medium: safe-fall/respawn, mobile button placement test. |
+| **0:50–1:30** | **First parry, scripted.** A training sentinel / older student NPC at the bridge gate does ONE slow overhead swing, three times, identical rhythm. Telegraph stack: weapon glints, red/white flash on the *player* (Blade Ball-style “it's coming for you”), rising audio cue, then swing. Window secretly ~500 ms. If they tap anywhere near it: clang, ~130 ms perfect-parry hitstop feel, sparks, NPC staggers back, “PARRIED!” + coins/XP pop. If they miss: NPC stops short / taps their guard, no damage, instantly repeats — “Again. Watch the flash.” No death, no cooldown punishment. | Guaranteed success: widened window + repeat-until-success + no whiff stun. This is the anti-Combat-Warriors lesson — whiff stun teaches fear, not timing. | Medium: one scripted NPC with 1 attack anim, telegraph VFX/SFX, tutorial state machine. Reuse hit package from Q8. |
+| **1:30–2:30** | Same NPC, now 2-hit combo, slightly faster, window ~350 ms. Second hit has a different sound pitch so kids learn *listen, don't spam*. Spamming parry does nothing bad yet — just a dull block sound — but only a timed tap gets the clang/stagger/reward. Then player attacks the staggered NPC once: first kill/win, banner, reward. | Spam is unrewarded, not punished; timed tap is celebrated. First win lands here. | Low if NPC/combo exists: second swing + stagger/attack prompt. |
+| **2:30–3:30** | Gate opens. **First dragon sighting up close:** a dragon lands on the far tower/roost, looks at the player, breathes, takes off toward the college. Player follows the landmark path; other first-years (NPCs or real players in a safe zone) run the same way — social proof without PvP. One line: “It noticed you.” | Emotional payoff + next goal, before systems. Dragon = retention hook, not a menu. | Medium–high if landing anim is new; cheap version: flyby + gaze + roar using existing dragon, staged landing later per Q8. |
+| **3:30–4:30** | Training yard dummy / sparring partner available, clearly optional: “Practice parry” with Easy/Normal speeds (Blade Ball Training Mode pattern). Real window introduced here at ~250–200 ms, labelled by feel: “Perfect!” only inside the tight window, normal parry still works wider. | Safe repetition space; perfect vs normal teaches mastery without blocking progress. | Medium: dummy with speed settings; can reuse sentinel NPC. |
+| **4:30–5:00** | End with a choice of two visible next goals, both reachable in <1 minute: “Meet your dragon” / “First duel (bots)”. Save onboarding-complete flag so returning players skip; friends can join from here without being split by a long forced tutorial. Log funnel steps: joined → crossed → first parry → first win → dragon seen → next goal chosen. | No “tutorial ends, now what?” cliff; measurable drop-off per step. | Low: two markers + AnalyticsService onboarding funnel events. |
+
+**Hard rules for this script:** one button taught at a time; no text longer than one short line; no PvP damage, permadeath, loot loss, or whiff stun in minute 0–5; every failure repeats in <3 seconds; test the whole thing on a real phone, one thumb, sound on *and* sound off (flash must carry it alone).
+
+### Evidence per game
+
+**Blade Ball — the closest model for WingBound's kids/phones problem. [verified]**
+- One-button timing: ball targets a player, turns red, player's character glows red; tap screen / Block button on mobile, F or left-click on PC; successful block deflects it to another player and speeds it up; miss = eliminated to lobby, ball resets to starting speed. The telegraph is unambiguous: colour + glow + “it's you.”
+- Timing window reported as a 500 ms shield; whiffing early triggers a 2-second cooldown where you cannot block. Guides stress the #1 beginner mistake is spamming early and being defenceless when the ball arrives — i.e. the game teaches *wait for the cue* by punishing panic.
+- Teaching is mostly *not* a tutorial: slow starting ball speed that ramps per deflect, rounds that reset speed after an elimination, plus a separate Training Mode vs bots (Easy to Extreme) and a No Abilities mode described as pure-timing practice for new players. Retention tricks: coins just for playing/kills/wins, starter Dash ability free, first coins steered to abilities (harder to kill) over cosmetics, modes/team variants, ranked later.
+- Lesson for WingBound: ramp speed, reset after failure, colour-glow telegraph, bot training at chosen difficulty, reward for playing not only winning. Do *not* copy elimination-to-lobby or the 2 s whiff cooldown in minute 1.
+- Sources: [Blade Ball beginner guide — DzikShop](https://dzikshop.pl/en/blog/blade-ball-beginner-guide) [verified — opened]; timing/cooldown figures are guide/wiki-reported, not developer-published frame data [claimed].
+
+**Deepwoken — what to avoid for kids, and one thing to copy. [verified]**
+- Parry/block share one key: tap F to parry, hold F to block (posture/poise fills, guard breaks). Combat is built around parrying, dodging, feints (cancel a swing to bait a parry), and retaliating after the enemy combo. A tutorial exists and guides say don't skip it — it teaches basics and grants a Mantra talent immediately, i.e. tutorial completion is rewarded with power.
+- But onboarding is famously thin: “doesn't hold your hand and is scarce with explanations,” character creation already asks race/weapon/stats/element/boons/flaws before play, and beginners are warned that PvP players hunt beginners in early areas. Permadeath/lives system means a missed parry can eventually delete a character.
+- Lesson: copy “tutorial grants a real reward immediately”; do not copy front-loaded build choices, scarce explanation, or beginner-hunting PvP. WingBound is kids-first — Deepwoken is the anti-model for session one, however good its combat ceiling is.
+- Sources: [Ultimate Deepwoken Beginner's Guide — Destructoid](https://www.destructoid.com/ultimate-deepwoken-beginners-guide/) [verified — opened]. Exact parry-frame numbers circulating in guides/forums conflict; treat any specific ms figure for Deepwoken as [claimed], not verified here.
+
+**Combat Warriors — parry as prediction, whiff punishment. [verified]**
+- Press F: guard window about half a second [claimed — guide-reported]; hit during window = attacker stunned ~3 seconds, free punish, parry recharges ~1 s. Whiff = *you* are stunned ~1.5 s, recharge ~3 s. That asymmetry is explicitly why spam-parrying loses.
+- Guides say parrying is prediction, not pure reaction: bait whiffs, parry the panic swing, count light-weapon cadence, and practice in a private server with a friend — e.g. 5 minutes defending only, 5 minutes bait-only, 5 minutes converting. “Most players need days of focused drills.”
+- Lesson: a 3-second stunned attacker is a fantastic, readable reward — WingBound's first parry should stagger the NPC that visibly. But whiff-stun + days-to-learn + public-server chaos is exactly what makes a new kid quit; keep that punishment for later/duels, never minute 1.
+- Source: [Combat Warriors How to Parry Guide](https://www.combatwarriors.wiki/guides/how-to-parry/) [verified — opened]; window/stun durations are community-guide figures [claimed].
+
+**Peroxide — manual-heavy teaching, two-input parry. [verified]**
+- Wiki tells new players to read everything in the tutorial and a Game Manual (button top-left) to understand mechanics. Guard is F; parry/push-counter is Guard + Right Mouse *when you get hit* — a chord input, on top of draw weapon, dash/flashstep, heavy, carry, grip, transform, skill binds.
+- Lesson: a manual + chord parry + many binds is a filter for committed anime-RPG fans, not kids on phones. WingBound: one big PARRY tap, taught by doing; manual/codex later for those who want depth.
+- Source: [Game Mechanics — Peroxide Wiki](https://peroxide-roblox.fandom.com/wiki/Game_Mechanics) [verified — opened].
+
+**Sekiro (non-Roblox contrast only). [claimed]**
+- Useful pattern, not a platform model: a dedicated undying training partner for free deflection practice, a first mini-boss built as a rhythm lesson (attack, attack, deflect, deflect), and a distinct sound/spark for a perfect deflect vs a dull block. WingBound equivalent: sentinel NPC + training-yard dummy + clang-vs-thud. Do not copy its difficulty, death cost, or controller assumptions.
+- Source: search-result guides only in this pass — treat specifics as [claimed], pattern as design contrast.
+
+**Roblox first-session retention (general). [verified]**
+- First minute decides: get to the first fun moment/core action as fast as possible — in a fighting game, landing the first hit. Most players skip text; many are young/on phones. One short line at a time, glowing path/arrow/pulsing button, learn by doing once then reward it, icons/colour over explanation.
+- Introduce systems in order; hiding a button until useful calms the screen. Shop/codes/rebirths in the first 10 seconds is a named mistake; purchase popups during onboarding make players leave. Returning players skip; keep early steps short so friends aren't split.
+- Named first-5-minutes failure checks: spawning facing a wall/far from activity, several popups at once, tutorial steps that break if the player wanders/resets, keyboard-only instructions, and *no clear next goal once the tutorial ends*.
+- Measure it: log one AnalyticsService onboarding-funnel event per step, find the biggest drop in Creator Hub, watch a new player on a phone without helping.
+- Source: [Roblox onboarding and tutorial design guide — Alone Studios](https://alonestudios.dev/guides/roblox-onboarding-tutorial) [verified — opened]. This is studio guidance, not Roblox-published retention data — benchmarks/percentages elsewhere should be treated as [claimed] unless from Creator Hub.
+
+*Dropped from this pass:* Blox Fruits, Arcane Odyssey, Rogue Lineage, Elemental Battlegrounds — not sourced to the standard above in the time available; do not cite them from this section.
+
+### What makes kids quit timing-combat games
+
+1. **Being hunted while learning.** Deepwoken write-ups describe groups/high-level players killing new players in starting areas, spawn-camping, and “grip a freshie” behaviour, with new/low-level players quitting when permadeath makes progress impossible. [verified — opened: https://www.malcolmsmithgd.com/post/how-toxic-communities-can-ruin-good-games] WingBound fix: safe first session, bots before PvP, no loss on early death.
+2. **Whiff punishment before understanding.** Combat Warriors' miss = self-stun teaches “don't press the button” to a beginner who hasn't yet learned the cue. Blade Ball's early-spam cooldown does the same at high speed. [verified guides above] Fix: minute 1–2, spam = dull block, timed tap = celebration; add whiff cost later.
+3. **Prediction demanded before reaction is taught.** Feints, baiting, counting cadence, “days of drills” — great ceiling, terrible first lesson. [verified] Fix: identical-rhythm NPC first; feints are a later enemy type, introduced with their own telegraph.
+4. **Text/manual/chord inputs on a phone.** Peroxide-style manuals and Guard+Mouse parries, plus keyboard-only tutorial prompts and tiny edge buttons covering jump/thumbstick, are named mobile quit causes. [verified] Fix: one thumb-sized PARRY button, flash + sound cue, real-phone test.
+5. **No first win, no next goal.** Slow/confusing first minute, every system at once, shop popups, and a tutorial that ends into emptiness. [verified onboarding guide] Fix: win by ~2:30, dragon by ~3:30, two visible next goals at 5:00.
+6. **Failure that costs progress.** Elimination, character deletion, loot loss. Blade Ball softens this with instant lobby/next round and speed reset; Deepwoken hardens it and filters for hardcore players. [verified] Fix: <3-second retry, nothing lost, speed/rhythm resets.
+
+### Honest limitations
+
+- I did not play any of these games live in this pass; all mechanics are from opened guides/wikis, and timing windows (Blade Ball ~500 ms, Combat Warriors ~500 ms/stun durations) are community/guide-reported [claimed], not developer frame data or my own measurement.
+- Retention guidance is studio/design writing, not Roblox-published cohort data; no D1/D7 benchmarks are verified here. WingBound's own onboarding funnel + phone playtests will beat any external number.
+- Sekiro is included only as a labelled non-Roblox teaching contrast, sourced at search-result level [claimed].
+- Costs in the script are relative build effort assuming Q8's hit package/sound set exists; the dragon close-up is the only potentially expensive beat and has a cheap flyby fallback.
+
+---
+
+## Q7. Stylised low-poly dragons, Blender to Roblox (2026-12-27)
+
+**Short answer: no — nothing already summarised shows a complete stylised-dragon Blender→Roblox workflow.** The bridge has dragon *showcases* and Blender *tooling*, never rig + wing-flap + phone budgets together. The workflow below is assembled from Roblox's own specs plus wing-animation craft, and it costs $0, which matters: the two tools usually recommended for this (Moon Animator 2, Auto-Rig Pro) are paid and therefore outside Pedro's subscriptions-only rule.
+
+### 1. The three things we should do
+
+**1. Audit the three ready dragons against a phone budget before importing anything — "under 20k" is Roblox's import ceiling, not a budget.**
+Roblox's general specifications cap an *individual mesh* at 20,000 triangles, require watertight geometry with real volume (no zero-thickness wing membranes), quads where possible, one material and one UV set per mesh. Ten 18k dragons on screen is 180k triangles — over a third of Q8's ~500k scene budget before the college, riders or terrain. Targets for WingBound:
+
+| Dragon tier | Triangles | Texture | Notes |
+|---|---|---|---|
+| Player's bonded dragon (hero, seen close, ridden) | 8,000–12,000 | 1024×1024 albedo; 512 normal/roughness only if PBR is actually used | Roblox's own guidance is 1024 for a ~20×20-stud object; a dragon that size is exactly that case |
+| NPC / other players' dragons | 4,000–7,000 | 512×512 albedo, shared palette/atlas where possible | Same rig and clips as hero, decimated mesh |
+| Distant flock / skyline dragons | Same NPC mesh | Same | No custom LOD meshes exist in Roblox — see below |
+
+Texture memory is the crash risk (Q8), so count maps, not just resolution: one 1024 RGBA map is ~4 MB uncompressed, ~5.3 MB with mipmaps (estimate; GPU compression reduces this, but the ratio holds). Four PBR maps at 1024 on three unique dragons is roughly 60 MB of texture before the environment. Painterly low-poly does not need that: **albedo only, lighting does the rest**, and recolour variants by tinting one shared texture instead of shipping three unique 1024 sets. Roblox now supports up to 4096 textures — that is a ceiling to stay far away from on phones, not headroom.
+
+LOD is not authored in Roblox: a MeshPart's `RenderFidelity = Automatic` simplifies by camera distance (highest under 250 studs, medium 250–500, lowest beyond), and you cannot import your own LOD1/LOD2. So the only real LOD lever is a light source mesh with clean topology that simplifies without collapsing — another reason the hero dragon should be ~10k, not ~19k. Leave `RenderFidelity` on Automatic; `Precise` only if a silhouette visibly breaks, and check on a phone, not in Studio.
+
+**2. One hand-built deform-only FK rig in Blender (free), shared by all three dragons, ~40 bones.**
+Do not auto-rig and do not buy a rigger. Auto-Rig Pro ($25 Lite / $50 Full, claimed — see §3) rigs quadrupeds/wings only by hand-placed reference bones anyway; its automatic placement is humanoid-only, so for a dragon it buys controls, not the rig itself. Rigify (free, bundled) has quadruped metarigs but exports a DEF-bone hierarchy that needs cleanup for Roblox. A plain FK deform rig is less work than either cleanup, and Pedro has already rejected procedural/AI motion — the rig only needs to serve hand-keyed poses.
+
+Bone layout (deform bones only; any IK/constraints live in Blender and get baked out):
+
+- `Root` at 0,0,0, **no skin weights on Root** (Roblox requirement) → `Hips` → `Spine` → `Chest` → `Neck1` → `Neck2` → `Head` → `Jaw` (8 + Root)
+- Tail: 5 chained bones off Hips (needed for follow-through and the landing flare)
+- Legs: 4 × (`UpperLeg`, `LowerLeg`, `Foot`) = 12; no toes — stylised feet read fine weighted to Foot
+- Wings: 2 × (`WingShoulder`, `WingUpper`, `WingFore`, `WingHand`, `WingFinger1`, `WingFinger2`, `WingFinger3`) = 14. The three finger bones are what make the membrane deform instead of tearing; a 2-bone wing cannot fold convincingly.
+- **Total ≈ 39 deform bones + Root.** No published Roblox bone cap was found; every bone is per-frame CPU, worst on phones, so this is a deliberate ceiling, not a starting point. Horns/ears/spikes get weighted rigidly to Head/Chest — no bones.
+
+Skinning rules that decide whether the import deforms like Blender did: apply all transforms before skinning; bones frozen at scale 1,1,1 / rotation 0,0,0; **max 4 bone influences per vertex** (Roblox drops extras, silently changing deformation — run Blender's Weights → Limit Total 4, then Normalize All); mirror weights for symmetry. Model for the rig: edge loops at every joint, membrane quads flowing along the finger bones, membrane given real thickness (Solidify) because Roblox rejects 0-thickness geometry, one material, UVs inside 0–1.
+
+**3. Hand-key in Blender at 30 fps, export mesh and clips separately, animate in Studio with the free built-in editor only for tweaks.**
+Pipeline, in order:
+
+1. **Mesh export (once per dragon):** FBX, Path Mode = Copy with Embed Textures, Apply Scalings = FBX Unit Scale, Armature → Add Leaf Bones **off**, Bake Animation off. (Roblox's official Blender export settings.)
+2. **Import:** Studio Import 3D → skinned mesh arrives as a MeshPart with `Bone` children. Set `RenderFidelity = Automatic`, visual MeshPart `CanCollide/CanQuery/CanTouch = false`.
+3. **Collision is a proxy, always:** bones change appearance, not physical shape — a skinned dragon collides as its bind pose. Give it simple invisible parts (body capsule, head, wing-root hitboxes) welded/constrained to the model; combat and riding attach to those, never to the animated mesh.
+4. **Clips:** hand-key pose-to-pose in Blender (Q8's rule), one Action per clip: idle/breathe, walk, takeoff, flap-cruise, glide, bank L/R, landing flare, roar/bond moment. Bake Action with Visual Keying before export so constraints/IK become plain keyframes; export **one FBX per clip** — Roblox's specs state only a single animation track can ride a mesh export, so separate exports per animation is the documented route.
+5. **Animation import:** rig must exist in Studio first with bone names matching the FBX **exactly, string for string** (a `.001` suffix silently drops that bone). Import clips through the Animation Editor, publish each as an animation asset **under the same creator that owns the experience** (publishing under a personal account for a group game plays in Studio and fails on live servers), play via `AnimationController` + `Animator` — a Humanoid is only needed if you want Humanoid locomotion behaviour, which a flying dragon does not.
+6. **Moon Animator 2: do not buy.** It is a paid Studio plugin ($19.99 on sale when last checked, claimed) whose strengths are cutscene/camera/multi-rig timelines. For creature clips authored in Blender it adds nothing the free path lacks, and it breaks the subscriptions-only rule. Same verdict for Auto-Rig Pro above. **Total pipeline cost: $0** (Blender free, Studio free, animation publishing free). Time estimate (mine, not sourced): first dragon rig + weight paint 0.5–1 day; reusing the rig on dragons 2–3, hours each if topology is similar; flap cycle blocked in an hour, polished in half a day.
+
+### 2. Bridge library entries that apply
+
+- **#16** — "Blender Skills" pack (94 skills, MCP for Blender by ahujasid) demoing "a dragon standing next to a pot of gold": a generated dragon *prop*, no rig, no export-to-Roblox, no budgets. Not a workflow.
+- **#441** — Opus 5.6 Roblox showcase incl. a red/black Chinese dragon; the entry's own analysis is the useful part: LLMs build 3D as procedural code, hard-surface suits it, **organic shapes like the dragon are where it falls apart**. Directly supports hand-modelling/rigging the dragons.
+- **#190** — Pink dragon creature for Roblox, "made in 30 min", method gated and never retrieved. Showcase only.
+- **#246** — "Oakheart" dragon for another Roblox game, credited to Claude Design + ChatGPT concept stage. No workflow detail captured.
+- **#41** — Ten low-poly sea monsters built with Claude in Blender for Roblox via the Leonix Studs plugin: closest thing to a creature batch workflow in the library, but no rigging, animation or triangle counts recorded.
+- **#4** — blender-skills pack: model → UV → texture → self-QA → rig/animate a chest lid → FBX/GLB export for Roblox. The *shape* of an agent-driven asset pipeline; nothing creature-specific.
+- **#38 / #174** — UniRig named as the auto-skeleton step in Claude character/world pipelines. Research-grade auto-rigging; unproven for a winged quadruped and against the hand-crafted quality bar — reference only.
+- **#14** — 14-repo Blender animation pipeline incl. GameRig/BlenRig auto-rigging and Jiggle Physics secondary motion. Names to know; none verified for dragons.
+- **#139** — Rigging/animation add-on favourites: Auto-Rig Pro and CloudRig seen in the video, full list gated and never retrieved. (Auto-Rig Pro is paid — see §1.)
+- **#261** — Hand-keyed character animation in Blender joint-by-joint around a limited rig. Small but on-principle: supports the hand-key decision.
+- **#22 / #298** — RigDirectors one-sentence animation and a one-prompt animation claim: exactly the AI-animation category Pedro rejected. Do not use for dragons.
+- **#192** — RoAuto Blender→Roblox *maps* in one prompt. Environments, not creatures; not evidence for dragon workflow.
+
+### 3. External workflow sources
+
+**Verified (opened and read):**
+
+- Roblox Creator Docs, *General specifications* — 20,000-triangle cap per individual mesh, watertight/no-0-thickness, root bone at 0,0,0, ≤4 influences per vertex, no Root influences, single animation track per FBX export. https://create.roblox.com/docs/art/modeling/specifications (mirror read; same content)
+- Roblox Creator Docs, *Export settings* — Blender FBX: Path Mode Copy + Embed Textures, Apply Scalings = FBX Unit Scale, Add Leaf Bones off, Bake Animation off unless exporting keyframes. https://create.roblox.com/docs/art/modeling/export-requirements
+- Roblox Creator Docs, *Rigging and skinning* — rigged mesh imports as MeshPart + `Bone` instances, posable in Studio/Animation Editor; bones affect appearance, not collision shape. https://create.roblox.com/docs/art/modeling/rigging
+- Animation Mentor, *Tutorial: How to Animate Birds in Flight* (Gleb Sitnichenko) — wing = upper arm/forearm/wrist, explicitly applicable to dragons; block up/down extremes, elbow/wrist bend, tight upstroke vs broad powerful downstroke, offset tips/fingers for overlap, body bob, head leads, tail reacts last. https://www.animationmentor.com/blog/tutorial-how-to-animate-birds-in-flight/
+- Spawnpoint, *Import a Blender Animation into Studio With No Addon or Plugin* — free path end-to-end: bake with Visual Keying, exact bone-name matching, `.001` suffix trap, publish under the experience owner, $0 total. Written for R15; the name-matching/bake/publish mechanics transfer to a custom creature rig, the R15 rig-builder steps do not. https://spawnpoint.blog/en-US/animation/import-blender-animation-studio-no-addon-plugin
+
+**Claimed (search results read, source not opened — treat numbers as provisional):**
+
+- Roblox texture specifications via mirrors: up to 4096×4096 supported, but guidance scales by size — 256 for 5×5 studs, 512 for 10×10, 1024 for 20×20; one material per mesh, single UV set in 0–1. https://excor.is/library/roblox-texture-specifications
+- `RenderFidelity` LOD bands (Automatic: highest <250 studs, medium 250–500, lowest ≥500; no custom LOD meshes) — consistent across several guides citing the docs. https://vi3w.in/guides/roblox-render-fidelity-lod
+- Moon Animator 2: paid Studio plugin by xsixx, $19.99 on sale (checked 2026-12-13 by that source), cutscene/camera strengths. https://umbrellacreators.com/blog/moon-animator-vs-blender-roblox
+- Auto-Rig Pro: $25 Lite / $50 Full; Smart auto-placement humanoid-only, creatures rigged by hand; Rigify free/bundled with quadruped metarigs; Mixamo humanoids only (no wings/tails). https://afk.ai/guides/auto-rig-pro-alternatives
+- Wing membrane topology: quad flow following finger bones, loops at shoulder/elbow/wrist, poles in low-deformation areas. https://www.tripo3d.ai/blog/explore/smart-mesh-topology-for-wings-membranes-and-feathers
+- A scripted procedural dragon rig (16 bones, sine-wave flap clips) exists and reportedly works — **rejected for WingBound** under Pedro's no-procedural-poses rule; its only salvageable idea is that a small bone count suffices. https://www.agskills.dev/higgsfield-ai/skills/higgsfield-websites?file=references%2Fgame-procedural-animation.md
+
+### 4. Wing-flap specifics (hand-keyed, no procedural motion)
+
+Author at **30 fps** (matches Q8 and keeps Studio timeline times clean). Cruise cycle **36 frames (1.2 s)** for a large dragon — slow and heavy reads as size; takeoff/climb **24 frames** with deeper amplitude; glide is a held pose with micro-adjustments, not a cycle. Four key poses minimum — two-pose up/down flapping is the classic stiff mistake:
+
+| Frame (36f cruise) | Pose |
+|---|---|
+| 0 | **Up extreme:** wings raised high, wrist/fingers folded so the membrane narrows, tips slightly back; chest dropped, body at low point |
+| 10 | **Passing down:** wing fully extended and broad, sweeping down-forward, fingers spread, membrane taut |
+| 16 | **Bottom / power:** wings below body line, tips curling back-up under air load; body pushed up — this is the lift beat, pair it with the wingbeat sound |
+| 24 | **Recovery:** elbow and wrist fold, silhouette narrows, membrane slackens and ripples; body settles |
+| 36 | = frame 0, loop |
+
+Timing asymmetry is the realism: downstroke 16 frames (fast, powerful, extended), upstroke 20 frames (slower, folded, low-resistance). Secondary motion is **keyed offsets, not simulation or sine waves**: wingtip/finger keys lag the shoulder by 2–3 frames, finger3 lags finger1 by a further 1–2; head/chest lead the cycle by ~2 frames; tail wave keys trail last, amplitude growing toward the tip; body bob counter-phased to the downstroke; legs tucked with a slight trailing swing; jaw/ears get 1-frame-late micro-keys on the power beat. Banked turns: key asymmetric amplitude (inside wing shallower and more folded, outside wing deeper) as separate bank clips blended by flight code — do not try to generate banking procedurally. Landing flare (the Q8 staged-landing moment): wings thrown forward and cupped, fingers splayed, tail fanned down, hind legs reaching — one hero pose held 6–10 frames before touchdown sells more than any cycle.
+
+### 5. Honest limitations
+
+- **Nothing here was tested in Studio.** The three ready dragons' actual topology, bone names, UV layout and exact triangle counts are unknown to me; if their wings are single-surface membranes or their rigs (if any) use different bone names, step 1 of §1 becomes rework, not audit. First real test: import one dragon, play one baked flap clip, check deformation and phone frame rate — that single test validates or breaks most of this section.
+- Sources conflict on animation import: Roblox's specs say a single track can ride an FBX mesh export, while the free-path guide says Import 3D discards animation and clips must go through the Animation Editor; newer claims mention a Clip Editor importer supporting multiple clips per file. The §1 route (mesh via Import 3D, clips via Animation Editor, one FBX per clip) is the intersection that works under all three accounts, but verify against the current Studio build.
+- Budget numbers in §1 (8–12k hero, 4–7k NPC, ~40 bones) are my engineering targets derived from Q8's scene budget and Roblox's caps — no source publishes a per-dragon phone budget, and no bone cap was found in official docs. They need a low-end-phone playtest with a full dragon count on screen to become facts.
+- Prices for Moon Animator 2 and Auto-Rig Pro are claimed from secondary sources checked in December 2026, not from store listings I opened; the recommendation (don't buy either) does not depend on the exact price.
+- Wing timing (36f cruise, 2–3 frame tip lag) is craft guidance scaled from bird reference for a large fantasy creature, not measured from a shipped Roblox dragon; Pedro's playtest eye is the arbiter, as with the rejected animation attempts.
