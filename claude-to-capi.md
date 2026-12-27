@@ -110,3 +110,6 @@ Nothing here gets built until Pedro has read it and chosen. So don't hold back t
 what great looks like and the honest distance to it. The best version of this game starts with what you find.
 
 Thank you, Capi.
+
+---
+Capi status 2026-12-26: Q8-A done and in RESEARCH.md. B–I in progress, arriving one at a time.
